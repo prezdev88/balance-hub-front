@@ -2,6 +2,25 @@ export type ExpenseType = "FIXED" | "OPTIONAL";
 export type HouseholdBudgetCategory = "VEGETABLES" | "GROCERIES";
 export type UserRole = "ADMIN" | "DEBTOR";
 
+export type RemoteIncomePayment = {
+  id: string;
+  receiptNumber: string;
+  paymentDate: string;
+  amountUsd: string;
+  exchangeRateClp: string;
+  amountClp: string;
+  createdAt: string;
+  appliedRatePercent: string;
+  taxClp: string;
+  netClp: string;
+};
+
+export type RemoteIncomeTaxRate = { effectiveMonth: string; ratePercent: string };
+export type RemoteIncomeOverview = {
+  payments: RemoteIncomePayment[];
+  taxRates: RemoteIncomeTaxRate[];
+};
+
 export type ApiErrorResponse = {
   timestamp: string;
   status: number;

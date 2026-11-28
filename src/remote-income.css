@@ -1,0 +1,36 @@
+.remote-income { display: grid; gap: 1rem; }
+.remote-heading h2 { margin: 0 0 .25rem; }
+.remote-heading p { margin: 0; color: #61738d; }
+.remote-payment-panel { max-width: 650px; }
+.remote-panel-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.remote-panel-head h3 { margin: 0; }
+.remote-form { max-width: 420px; }
+.remote-form small { color: #61738d; font-weight: 400; }
+.remote-amount { display: flex; gap: .5rem; }
+.remote-amount input { flex: 1; min-width: 0; }
+.remote-amount button { min-width: 44px; }
+.remote-filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+.remote-filters select { max-width: 150px; border: 1px solid var(--input-border); border-radius: 9px; padding: .5rem; background: var(--input-bg); color: var(--input-text); }
+.remote-table { min-width: 950px; }
+.remote-tax { color: #a54420; font-weight: 600; }
+.remote-net { color: #175483; font-weight: 700; }
+.remote-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.remote-metric { display: grid; gap: .4rem; padding: 1rem; border: 1px solid; border-radius: 10px; }
+.remote-metric span { font-size: .85rem; }
+.remote-metric strong { font-size: 1.2rem; }
+.remote-metric.income { color: #17613a; background: #eaf7ef; border-color: #b7dfc5; }
+.remote-metric.tax { color: #a54420; background: #fff2eb; border-color: #f2c7b1; }
+.remote-metric.net { color: #175483; background: #edf4fc; border-color: #c4d8ee; }
+.remote-historical { border-top: 1px solid #d7e2ef; margin-top: 1.25rem; }
+.remote-historical .remote-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.remote-tax-modal { max-width: 430px; }
+.remote-modal-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+@media (max-width: 700px) {
+  .remote-table { min-width: 0; display: block; }
+  .remote-table thead { display: none; }
+  .remote-table tbody { display: grid; gap: .75rem; }
+  .remote-table tr { display: block; border: 1px solid #d7e2ef; border-radius: 10px; padding: .4rem .8rem; }
+  .remote-table td { display: flex; justify-content: space-between; gap: .75rem; text-align: right; white-space: normal; }
+  .remote-table td::before { content: attr(data-label); font-size: .8rem; color: #61738d; font-weight: 600; text-align: left; }
+}
+@media (max-width: 560px) { .remote-metrics, .remote-historical .remote-metrics { grid-template-columns: 1fr; } }

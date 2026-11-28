@@ -28,6 +28,9 @@ import type {
   RegisterHouseholdExpenseResponse,
   ResetHouseholdBagResponse,
   ResetHouseholdBudgetResponse,
+  RemoteIncomeOverview,
+  RemoteIncomePayment,
+  RemoteIncomeTaxRate,
   UpdateHouseholdBagBudgetResponse,
   UpdateRecurringExpenseResponse
 } from "../types";
@@ -97,6 +100,15 @@ export { ApiClientError };
 export const api = {
   setAuthToken(token: string | null) {
     authToken = token;
+  },
+  getRemoteIncomeOverview() {
+    return request<RemoteIncomeOverview>("/api/remote-income");
+  },
+  createRemoteIncomePayment(payload: Pick<RemoteIncomePayment, "receiptNumber" | "paymentDate" | "amountUsd" | "exchangeRateClp" | "amountClp">) {
+    return request<RemoteIncomePayment>("/api/remote-income/payments", { method: "POST", bodyJson: payload });
+  },
+  setRemoteIncomeTaxRate(payload: RemoteIncomeTaxRate) {
+    return request<RemoteIncomeTaxRate>("/api/remote-income/tax-rates", { method: "PUT", bodyJson: payload });
   },
   login(payload: { email: string; password: string }) {
     return request<LoginResponse>("/api/auth/login", {
