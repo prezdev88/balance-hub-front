@@ -102,6 +102,7 @@ export type RecurringExpense = {
 };
 
 export type PendingItem = {
+  completed: boolean;
   id: string;
   description: string;
   createdAt: string;

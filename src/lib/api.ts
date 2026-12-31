@@ -193,6 +193,12 @@ export const api = {
       bodyJson: payload
     });
   },
+  setPendingCompletion(id: string, completed: boolean) {
+    return request<void>(`/api/pendings/${id}/completion`, {
+      method: "PUT",
+      bodyJson: { completed }
+    });
+  },
   deletePending(id: string) {
     return request<void>(`/api/pendings/${id}`, {
       method: "DELETE"

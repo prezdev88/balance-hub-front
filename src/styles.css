@@ -1047,6 +1047,24 @@ th {
   border-left: 4px solid #2b8a5a;
 }
 
+.pending-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.pending-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.pending-check input:checked + span {
+  text-decoration: line-through;
+}
+
 .list-item.empty {
   color: #607489;
 }

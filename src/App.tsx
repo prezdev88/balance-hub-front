@@ -369,6 +369,7 @@ function App() {
   const [passwordChangeLoading, setPasswordChangeLoading] = useState(false);
 
   const [debtors, setDebtors] = useState<Debtor[]>([]);
+  const [savingPendings, setSavingPendings] = useState<string[]>([]);
   const [pendings, setPendings] = useState<PendingItem[]>([]);
   const [recurringExpenses, setRecurringExpenses] = useState<RecurringState>(EMPTY_RECURRING);
   const [recurringTotals, setRecurringTotals] = useState<RecurringTotals>(EMPTY_TOTALS);
@@ -649,11 +650,6 @@ function App() {
     setRecurringTotals((current) => ({ ...current, [type]: totalResponse.total }));
   }
 
-  async function reloadPendings() {
-    const response = await api.listPendings();
-    setPendings(response.pendings);
-  }
-
   async function handleLogin(event: React.FormEvent) {
     event.preventDefault();
     setNotice(null);
@@ -838,25 +834,43 @@ function App() {
     event.preventDefault();
     setNotice(null);
     try {
-      await api.createPending({
+      const created = await api.createPending({
         description: pendingForm.description.trim()
       });
       setPendingForm({ description: "" });
-      await reloadPendings();
+      setPendings(items => [...items, {
+        id: created.pendingId, description: created.description, createdAt: created.createdAt, completed: false
+      }]);
       setNotice({ type: "success", text: "Pendiente creado." });
     } catch (error) {
       setNotice({ type: "error", text: toErrorMessage(error) });
     }
   }
 
-  async function handleCompletePending(id: string) {
+  async function handlePendingCompletion(id: string, completed: boolean) {
+    setNotice(null);
+    setSavingPendings(ids => [...ids, id]);
+    try {
+      await api.setPendingCompletion(id, completed);
+      setPendings(items => items.map(item => item.id === id ? { ...item, completed } : item));
+    } catch (error) {
+      setNotice({ type: "error", text: toErrorMessage(error) });
+    } finally {
+      setSavingPendings(ids => ids.filter(value => value !== id));
+    }
+  }
+
+  async function handleDeletePending(id: string) {
+    setSavingPendings(ids => [...ids, id]);
     setNotice(null);
     try {
       await api.deletePending(id);
-      await reloadPendings();
-      setNotice({ type: "success", text: "Pendiente marcado como listo." });
+      setPendings(items => items.filter(item => item.id !== id));
+      setNotice({ type: "success", text: "Pendiente eliminado." });
     } catch (error) {
       setNotice({ type: "error", text: toErrorMessage(error) });
+    } finally {
+      setSavingPendings(ids => ids.filter(value => value !== id));
     }
   }
 
@@ -3023,7 +3037,7 @@ function App() {
           {activeTab === "pendings" && (
             <Section
               title="Pendientes"
-              description="Anota cosas por hacer y elimínalas al marcarlas como listas."
+              description="Marca las tareas terminadas. Puedes desmarcarlas para volver a usarlas o pulsar «Listo» para eliminarlas."
             >
               <form className="form-grid" onSubmit={handleCreatePending}>
                 <label>
@@ -3043,7 +3057,7 @@ function App() {
               <div className="subpanel">
                 <div className="subpanel-title">
                   <h3>Lista activa</h3>
-                  <span className="muted">{pendings.length} pendientes</span>
+                  <span className="muted">{pendings.filter(item => item.completed).length} de {pendings.length} completadas</span>
                 </div>
                 <ul className="list">
                   {pendings.length === 0 ? (
@@ -3052,14 +3066,24 @@ function App() {
                     pendings.map((item) => (
                       <li key={item.id} className="list-item pending-item">
                         <div>
-                          <p className="list-title">{item.description}</p>
+                          <label className="pending-check list-title">
+                            <input
+                              type="checkbox"
+                              checked={item.completed}
+                              disabled={savingPendings.includes(item.id)}
+                              onChange={event => void handlePendingCompletion(item.id, event.target.checked)}
+                            />
+                            <span>{item.description}</span>
+                          </label>
                           <p className="muted">Creado: {formatDateTime(item.createdAt)}</p>
                         </div>
                         <div className="item-actions">
                           <button
                             type="button"
                             className="secondary"
-                            onClick={() => void handleCompletePending(item.id)}
+                            disabled={savingPendings.includes(item.id)}
+                            title="Eliminar pendiente"
+                            onClick={() => void handleDeletePending(item.id)}
                           >
                             Listo
                           </button>
