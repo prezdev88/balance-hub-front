@@ -971,6 +971,13 @@ th {
   border-color: rgba(49, 130, 206, 0.24);
 }
 
+.household-expense-field {
+  display: grid;
+  align-self: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
 .household-reset-item {
   border-width: 2px;
 }

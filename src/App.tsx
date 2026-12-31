@@ -987,13 +987,12 @@ function App() {
     event.preventDefault();
     setNotice(null);
     try {
-      const amount = parseSignedAmountInput(householdExpenseForm.amount);
-      if (amount === 0) {
+      if (expenseAmount === 0) {
         throw new Error("Ingresa un monto distinto de cero.");
       }
       await api.registerHouseholdBagMovement({
         bagId: householdExpenseForm.bagId,
-        amount,
+        amount: expenseAmount,
         detail: householdExpenseForm.detail || undefined
       });
       await loadHouseholdBudgetSummary();
@@ -1399,6 +1398,11 @@ function App() {
     setActiveTab("debts");
   }
 
+  const expenseBag = householdBudgetResult?.bags.find(bag => bag.id === householdExpenseForm.bagId);
+  const expenseAmount = parseSignedAmountInput(householdExpenseForm.amount);
+  const projectedBalance = expenseBag && expenseAmount !== 0
+    ? Number(expenseBag.remainingAmount) - expenseAmount
+    : null;
   const totalRecurring = Number(recurringTotals.FIXED || 0) + Number(recurringTotals.OPTIONAL || 0);
   const debtDetailTotalPages = debtDetail
     ? Math.max(1, Math.ceil(debtDetail.installments.length / DEBT_DETAIL_PAGE_SIZE))
@@ -2625,40 +2629,60 @@ function App() {
                   <div className="subpanel household-primary household-form-panel">
                     <h3>Registrar gasto</h3>
                     <form className="form-grid compact" onSubmit={handleRegisterHouseholdExpense}>
-                      <label>
-                        Bolsa
-                        <select
-                          value={householdExpenseForm.bagId}
-                          onChange={(event) =>
-                            setHouseholdExpenseForm((current) => ({
-                              ...current,
-                              bagId: event.target.value
-                            }))
-                          }
-                        >
-                          {(householdBudgetResult?.bags ?? []).map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {getHouseholdBagLabel(item.name, item.emoji)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Monto gastado
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          value={householdExpenseForm.amount}
-                          onChange={(event) =>
-                            setHouseholdExpenseForm((current) => ({
-                              ...current,
-                              amount: formatSignedAmountInput(event.target.value)
-                            }))
-                          }
-                          placeholder="10000 o -10000"
-                          required
-                        />
-                      </label>
+                      <div className="household-expense-field">
+                        <label>
+                          Bolsa
+                          <select
+                            aria-describedby={expenseBag ? "expense-current-balance" : undefined}
+                            value={householdExpenseForm.bagId}
+                            onChange={(event) =>
+                              setHouseholdExpenseForm((current) => ({
+                                ...current,
+                                bagId: event.target.value
+                              }))
+                            }
+                          >
+                            {(householdBudgetResult?.bags ?? []).map((item) => (
+                              <option key={item.id} value={item.id}>
+                                {getHouseholdBagLabel(item.name, item.emoji)}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        {expenseBag && (
+                          <small id="expense-current-balance" className="muted">
+                            Saldo actual: <strong>{formatCurrency(expenseBag.remainingAmount)}</strong>
+                          </small>
+                        )}
+                      </div>
+                      <div className="household-expense-field">
+                        <label>
+                          Monto gastado
+                          <input
+                            type="text"
+                            aria-describedby="expense-projected-balance"
+                            inputMode="numeric"
+                            value={householdExpenseForm.amount}
+                            onChange={(event) =>
+                              setHouseholdExpenseForm((current) => ({
+                                ...current,
+                                amount: formatSignedAmountInput(event.target.value)
+                              }))
+                            }
+                            placeholder="10000 o -10000"
+                            required
+                          />
+                        </label>
+                        <div id="expense-projected-balance" aria-live="polite">
+                          {expenseBag && projectedBalance !== null && (
+                            <small className="muted">
+                              Saldo proyectado: <strong>{formatCurrency(projectedBalance)}</strong>
+                              {projectedBalance < 0 && " · El gasto supera el saldo disponible."}
+                              {projectedBalance > Number(expenseBag.monthlyAmount) && " · El ajuste supera lo gastado."}
+                            </small>
+                          )}
+                        </div>
+                      </div>
                       <label>
                         Detalle (opcional)
                         <input
