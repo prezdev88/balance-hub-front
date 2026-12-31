@@ -1044,7 +1044,21 @@ th {
 }
 
 .list-item.pending-item {
+  position: relative;
+  isolation: isolate;
   border-left: 4px solid #2b8a5a;
+}
+
+.pending-check::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.pending-item .item-actions button {
+  position: relative;
+  z-index: 2;
 }
 
 .pending-check {
